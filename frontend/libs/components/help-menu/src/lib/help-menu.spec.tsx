@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 
 import HelpMenuButton from './help-menu';
 
@@ -9,6 +9,18 @@ describe('HelpMenuButton', () => {
     expect(baseElement).toBeTruthy();
   });
   
+  it('opens the bundled contributor profiles from Help', async () => {
+    render(<HelpMenuButton />);
+    fireEvent.click(screen.getByRole('button', { name: 'Help' }));
+    fireEvent.click(await screen.findByText('Contributors'));
+    const dialog = await screen.findByRole('dialog', { name: 'Contributors' });
+    const profiles = within(dialog).getAllByRole('link');
+    for (const profile of profiles) {
+      const login = profile.textContent?.trim().slice(1);
+      expect(profile.getAttribute('href')).toBe(`https://github.com/${login}`);
+    }
+  });
+
   it('opens the update dialog from Help', async () => {
     render(<HelpMenuButton />);
     fireEvent.click(screen.getByRole('button', { name: 'Help' }));

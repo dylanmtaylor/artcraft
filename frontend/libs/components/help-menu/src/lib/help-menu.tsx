@@ -10,7 +10,10 @@ import { PopoverMenu, PopoverItem } from "@storyteller/ui-popover";
 import { getNewsPosts, markdownToHtml } from "@storyteller/markdown-content";
 import { clickOnEnterOrSpace } from "@storyteller/common";
 
+import creditsJson from "../../../../../../contributors/contributors.json?raw";
 import { UpdateDialog } from "./update-dialog";
+
+const contributorSnapshot: { contributors: { login: string }[] } = JSON.parse(creditsJson);
 
 export type HelpMenuButtonProps = {
   items?: TutorialItem[];
@@ -152,6 +155,7 @@ export function HelpMenuButton({
   onOpenChange,
 }: HelpMenuButtonProps) {
   const [open, setOpen] = useState(false);
+  const [contributorsOpen, setContributorsOpen] = useState(false);
   const [updatesOpen, setUpdatesOpen] = useState(false);
   const tutorials = useMemo(() => items ?? defaultTutorials, [items]);
   const view = useTutorialModalStore((s) => s.view);
@@ -202,6 +206,7 @@ export function HelpMenuButton({
       icon: <DiscordIcon  className="text-base" />,
       action: "discord",
     },
+    { label: "Contributors", selected: false, icon: <GithubIcon className="text-base" />, action: "contributors" },
     {
       label: "GitHub",
       selected: false,
@@ -229,6 +234,10 @@ export function HelpMenuButton({
         break;
       case "discord":
         OpenUrl("https://discord.com/invite/75svZP2Vje");
+        break;
+      case "contributors":
+        setContributorsOpen(true);
+        onOpenChange?.(true);
         break;
       case "github":
         OpenUrl("https://github.com/storytold/artcraft");
@@ -347,6 +356,23 @@ export function HelpMenuButton({
 
   return (
     <div className={className}>
+      <Modal
+        isOpen={contributorsOpen}
+        onClose={() => { setContributorsOpen(false); onOpenChange?.(false); }}
+        title="Contributors"
+        accessibleTitle="Contributors"
+      >
+        <ul className="max-h-[60vh] overflow-y-auto">
+          {contributorSnapshot.contributors.map(({ login }) => (
+            <li key={login}>
+              <a className="inline-block py-1 underline" href={`https://github.com/${login}`}
+                onClick={(event) => { event.preventDefault(); OpenUrl(event.currentTarget.href); }}>
+                @{login}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Modal>
       <UpdateDialog isOpen={updatesOpen} onClose={() => setUpdatesOpen(false)} />
       <PopoverMenu
         items={menuItems}
